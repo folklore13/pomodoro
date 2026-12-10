@@ -7,6 +7,7 @@ import { Timer, type CompletedEvent, type TimerConfig } from './timer'
 import { SessionStore } from './sessions'
 import { SettingsStore, sanitizeSettings } from './settings'
 import type { Mode, Settings, TimerCommand, TimerSnapshot, View } from '../shared/types'
+import appIcon from '../../resources/icon.png?asset'
 
 let mainWindow: BrowserWindow | null = null
 let popover: BrowserWindow | null = null
@@ -114,6 +115,8 @@ function togglePopover(): void {
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('dev.pomodoro.app')
+  // Packaged builds take the icon from build/icon.icns; in dev the Electron binary would show its own.
+  if (!app.isPackaged) app.dock?.setIcon(appIcon)
   const dir = app.getPath('userData')
   sessions = new SessionStore(join(dir, 'sessions.json'))
   settings = new SettingsStore(join(dir, 'settings.json'))
