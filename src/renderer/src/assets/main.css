@@ -721,6 +721,12 @@
   display: flex;
   gap: 10px;
 }
+/* "Skip to short break" is long: let each button size to its label, on one line. */
+.pop__buttons .main-btn {
+  flex: 1 1 auto;
+  padding: 0 14px;
+  white-space: nowrap;
+}
 .pop__menu {
   background: var(--mist);
   border-top: var(--line);

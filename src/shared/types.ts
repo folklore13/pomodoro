@@ -10,6 +10,8 @@ export interface TimerSnapshot {
   /** Focus sessions finished in the current cycle. */
   cycle: number
   sessionsPerCycle: number
+  /** Where a skip goes from here. */
+  nextMode: Mode
 }
 
 export type TimerCommand =

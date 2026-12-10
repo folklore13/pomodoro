@@ -90,6 +90,28 @@ describe('Timer', () => {
     expect(timer.snapshot()).toMatchObject({ mode: 'short', status: 'idle', cycle: 0 })
   })
 
+  it('reports where a skip will go', () => {
+    const { timer, advance } = setup({
+      durations: { focus: 25 * MIN, short: 5 * MIN, long: 15 * MIN },
+      sessionsPerCycle: 2
+    })
+    expect(timer.snapshot().nextMode).toBe('short')
+    timer.skip()
+    expect(timer.snapshot()).toMatchObject({ mode: 'short', nextMode: 'focus' })
+    timer.skip()
+    timer.start()
+    advance(25 * MIN)
+    timer.tick()
+    timer.skipBreak()
+    timer.start()
+    advance(25 * MIN)
+    timer.tick()
+    // Second focus session of two done: the next stop is the long break.
+    expect(timer.snapshot()).toMatchObject({ mode: 'focus', status: 'done', nextMode: 'long' })
+    timer.skip()
+    expect(timer.snapshot()).toMatchObject({ mode: 'long', nextMode: 'focus' })
+  })
+
   it('resets the current session', () => {
     const { timer, advance } = setup()
     timer.start()

@@ -62,7 +62,8 @@ export class Timer {
       remainingMs: remaining,
       totalMs: this.durations[this.mode],
       cycle: this.cycle,
-      sessionsPerCycle: this.sessionsPerCycle
+      sessionsPerCycle: this.sessionsPerCycle,
+      nextMode: this.nextMode()
     }
   }
 

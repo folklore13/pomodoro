@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTimer } from '../hooks/useTimer'
-import { MODES, toggleLabel } from '../modes'
+import { MODES, skipLabel, toggleLabel } from '../modes'
 import { Pom } from './Pom'
 import { Ring } from './Ring'
 
@@ -64,7 +64,7 @@ export function Popover(): React.JSX.Element | null {
               className="main-btn main-btn--white main-btn--sm main-btn--fill btn-press"
               onClick={() => void window.api.send({ type: 'skip' })}
             >
-              Skip
+              {skipLabel(s)}
             </button>
           </div>
         </div>

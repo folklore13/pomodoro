@@ -1,5 +1,5 @@
 import type { TimerCommand, TimerSnapshot } from '../../../shared/types'
-import { MODE_ORDER, MODES, caption, statusText, toggleLabel } from '../modes'
+import { MODE_ORDER, MODES, caption, skipLabel, statusText, toggleLabel } from '../modes'
 import { Ring } from './Ring'
 
 interface Props {
@@ -110,7 +110,8 @@ export function TimerCard({ snapshot: s, send }: Props): React.JSX.Element {
         </button>
         <button
           className="icon-btn btn-press"
-          aria-label="Skip to next"
+          aria-label={skipLabel(s)}
+          title={skipLabel(s)}
           onClick={() => send({ type: 'skip' })}
         >
           <svg
