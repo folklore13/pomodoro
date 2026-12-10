@@ -33,6 +33,11 @@ export function toggleLabel(s: TimerSnapshot): string {
   return 'Start'
 }
 
+/** Names where the skip button goes, e.g. "Skip to short break". */
+export function skipLabel(s: TimerSnapshot): string {
+  return `Skip to ${MODES[s.nextMode].label.toLowerCase()}`
+}
+
 export function caption(s: TimerSnapshot): string {
   if (s.mode === 'long') return 'Long break'
   if (s.mode === 'short') return s.cycle > 0 ? `Break after session ${s.cycle}` : 'Short break'

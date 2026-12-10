@@ -62,7 +62,8 @@ export class Timer {
       remainingMs: remaining,
       totalMs: this.durations[this.mode],
       cycle: this.cycle,
-      sessionsPerCycle: this.sessionsPerCycle
+      sessionsPerCycle: this.sessionsPerCycle,
+      nextMode: this.nextMode()
     }
   }
 
@@ -90,6 +91,7 @@ export class Timer {
   }
 
   setMode(mode: Mode): void {
+    console.log('current mode: ', this.mode, 'next mode: ', mode, 'status: ', this.status)
     if (mode === this.mode && this.status === 'idle') return
     if (this.mode === 'long' && mode !== 'long') this.cycle = 0
     this.moveTo(mode)
