@@ -1,13 +1,21 @@
 import { useState } from 'react'
-import { SESSIONS_PER_CYCLE, type TimerSnapshot } from '../../../shared/types'
+import type { TimerSnapshot } from '../../../shared/types'
 import { useToday } from '../hooks/useTimer'
+import { pomFor } from '../modes'
+import { Pom } from './Pom'
 
 export function SidePanel({ snapshot }: { snapshot: TimerSnapshot }): React.JSX.Element {
   const today = useToday()
   const [task, setTask] = useState(() => localStorage.getItem('task') ?? '')
+  const pom = pomFor(snapshot)
 
   return (
     <div className="side">
+      <div className="pom-row">
+        <Pom pose={pom.pose} mood={pom.mood} size={104} />
+        <div className="bubble">{pom.bubble}</div>
+      </div>
+
       <section className="card panel">
         <label className="panel__title" htmlFor="task">
           Working on
@@ -42,15 +50,17 @@ export function SidePanel({ snapshot }: { snapshot: TimerSnapshot }): React.JSX.
         <div className="panel__row">
           <div className="panel__title">Cycle</div>
           <div className="panel__note">
-            {snapshot.cycle} of {SESSIONS_PER_CYCLE} done
+            {snapshot.cycle} of {snapshot.sessionsPerCycle} done
           </div>
         </div>
         <div className="pips" aria-hidden="true">
-          {Array.from({ length: SESSIONS_PER_CYCLE }, (_, i) => (
+          {Array.from({ length: snapshot.sessionsPerCycle }, (_, i) => (
             <div key={i} className={`pip${i < snapshot.cycle ? ' pip--done' : ''}`} />
           ))}
         </div>
-        <div className="panel__note">Long break after the fourth focus session.</div>
+        <div className="panel__note">
+          Long break after focus session {snapshot.sessionsPerCycle}.
+        </div>
       </section>
     </div>
   )

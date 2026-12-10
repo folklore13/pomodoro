@@ -1,0 +1,94 @@
+/* Pom's animations. Class names are prefixed p- because the SVG uses them directly. */
+@keyframes p-wave {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+@keyframes p-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-18px);
+  }
+}
+@keyframes p-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+@keyframes p-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes p-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -10px);
+  }
+}
+@keyframes p-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes p-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.p-wave {
+  animation: p-wave 1.2s ease-in-out infinite;
+}
+.p-jump {
+  animation: p-jump 0.9s ease-in-out infinite;
+}
+.p-breathe {
+  animation: p-breathe 2.6s ease-in-out infinite;
+}
+.p-steam {
+  animation: p-steam 2s ease-in-out infinite;
+}
+.p-zzz {
+  animation: p-zzz 2.6s ease-in infinite;
+}
+.p-blink {
+  animation: p-blink 4s infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.p-spin {
+  animation: p-spin 6s linear infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}

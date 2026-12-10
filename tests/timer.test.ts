@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { Timer } from '../src/main/timer'
+import { Timer, type TimerConfig } from '../src/main/timer'
 
 const MIN = 60_000
 
-function setup(): { timer: Timer; advance: (ms: number) => number } {
+function setup(config?: TimerConfig): { timer: Timer; advance: (ms: number) => number } {
   let t = 1_000_000
-  const timer = new Timer(() => t)
+  const timer = new Timer(() => t, config)
   return { timer, advance: (ms: number) => (t += ms) }
 }
 
@@ -96,5 +96,47 @@ describe('Timer', () => {
     advance(3 * MIN)
     timer.reset()
     expect(timer.snapshot()).toMatchObject({ mode: 'focus', status: 'idle', remainingMs: 25 * MIN })
+  })
+
+  it('skips the break after a focus session and starts a fresh focus', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(25 * MIN)
+    timer.tick()
+    timer.skipBreak()
+    expect(timer.snapshot()).toMatchObject({ mode: 'focus', status: 'idle', cycle: 1 })
+  })
+
+  it('uses custom lengths and a custom cycle length', () => {
+    const { timer, advance } = setup({
+      durations: { focus: 10 * MIN, short: 2 * MIN, long: 7 * MIN },
+      sessionsPerCycle: 2
+    })
+    expect(timer.snapshot()).toMatchObject({ remainingMs: 10 * MIN, sessionsPerCycle: 2 })
+    timer.start()
+    advance(10 * MIN)
+    timer.tick()
+    timer.start()
+    advance(2 * MIN)
+    timer.tick()
+    timer.start()
+    advance(10 * MIN)
+    timer.tick()
+    timer.start()
+    expect(timer.snapshot()).toMatchObject({ mode: 'long', remainingMs: 7 * MIN })
+  })
+
+  it('applies new lengths to an idle timer but not to one that is running', () => {
+    const { timer, advance } = setup()
+    const next: TimerConfig = {
+      durations: { focus: 40 * MIN, short: 5 * MIN, long: 15 * MIN },
+      sessionsPerCycle: 4
+    }
+    timer.configure(next)
+    expect(timer.snapshot().remainingMs).toBe(40 * MIN)
+    timer.start()
+    advance(MIN)
+    timer.configure({ ...next, durations: { ...next.durations, focus: 20 * MIN } })
+    expect(timer.snapshot().remainingMs).toBe(39 * MIN)
   })
 })

@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { PomodoroApi, TimerSnapshot, TodayStats } from '../shared/types'
+import type { PomodoroApi } from '../shared/types'
 
 function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
   const listener = (_event: unknown, value: T): void => callback(value)
@@ -10,9 +10,16 @@ function subscribe<T>(channel: string, callback: (value: T) => void): () => void
 const api: PomodoroApi = {
   getState: () => ipcRenderer.invoke('timer:get'),
   send: (command) => ipcRenderer.invoke('timer:command', command),
-  onState: (callback) => subscribe<TimerSnapshot>('timer:state', callback),
+  onState: (callback) => subscribe('timer:state', callback),
+  onCompleted: (callback) => subscribe('timer:completed', callback),
   getToday: () => ipcRenderer.invoke('stats:today'),
-  onToday: (callback) => subscribe<TodayStats>('stats:today', callback)
+  onToday: (callback) => subscribe('stats:today', callback),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  saveSettings: (settings) => ipcRenderer.invoke('settings:save', settings),
+  onSettings: (callback) => subscribe('settings:changed', callback),
+  onNavigate: (callback) => subscribe('navigate', callback),
+  openMain: (view) => ipcRenderer.send('window:open', view),
+  quit: () => ipcRenderer.send('app:quit')
 }
 
 contextBridge.exposeInMainWorld('api', api)
