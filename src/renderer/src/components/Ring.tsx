@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { formatClock } from '../modes'
 
 const R = 134
@@ -19,31 +20,39 @@ interface RingProps {
   progress: number
   color: string
   remainingMs: number
-  status: string
-  caption: string
   running: boolean
+  /** Diameter in pixels. The artwork scales to fit. */
+  size?: number
+  /** Small version for the menu bar popover: just the time and "left". */
+  compact?: boolean
+  status?: string
+  caption?: string
 }
 
 export function Ring({
   progress,
   color,
   remainingMs,
-  status,
-  caption,
-  running
+  running,
+  size = 320,
+  compact = false,
+  status = '',
+  caption = ''
 }: RingProps): React.JSX.Element {
-  const offset = CIRC * (1 - progress)
   const smooth = running && progress > 0
-  const arc = {
+  const arc: CSSProperties = {
     strokeDasharray: CIRC,
-    strokeDashoffset: offset,
+    strokeDashoffset: CIRC * (1 - progress),
     opacity: progress > 0 ? 1 : 0,
     transition: smooth ? 'stroke-dashoffset 1s linear' : 'none'
   }
 
   return (
-    <div className="ring">
-      <svg width="320" height="320" viewBox="0 0 320 320" role="img" aria-label="Timer progress">
+    <div
+      className="ring"
+      style={{ width: size, height: size, ['--ring-scale' as string]: size / 320 }}
+    >
+      <svg width={size} height={size} viewBox="0 0 320 320" role="img" aria-label="Timer progress">
         <circle cx="164" cy="164" r={R} fill="#1B1A2E" stroke="#1B1A2E" strokeWidth="26" />
         <circle cx="160" cy="160" r={R} fill="#FFFFFF" stroke="#1B1A2E" strokeWidth="26" />
         <circle cx="160" cy="160" r={R} fill="none" stroke="#F4F6FB" strokeWidth="23" />
@@ -96,15 +105,17 @@ export function Ring({
         </g>
       </svg>
       <div className="ring__center">
-        <div className="chip">
-          <span
-            className={`chip__dot${running ? ' chip__dot--pulse' : ''}`}
-            style={{ background: color }}
-          />
-          {status}
-        </div>
+        {!compact && (
+          <div className="chip">
+            <span
+              className={`chip__dot${running ? ' chip__dot--pulse' : ''}`}
+              style={{ background: color }}
+            />
+            {status}
+          </div>
+        )}
         <div className="ring__time">{formatClock(remainingMs)}</div>
-        <div className="ring__caption">{caption}</div>
+        <div className="ring__caption">{compact ? 'left' : caption}</div>
       </div>
     </div>
   )

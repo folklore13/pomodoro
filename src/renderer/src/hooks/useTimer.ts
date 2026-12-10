@@ -1,30 +1,52 @@
 import { useEffect, useState } from 'react'
-import type { TimerSnapshot, TodayStats } from '../../../shared/types'
+import {
+  DEFAULT_SETTINGS,
+  type Settings,
+  type TimerSnapshot,
+  type TodayStats
+} from '../../../shared/types'
 
-export function useTimer(): TimerSnapshot | null {
-  const [snapshot, setSnapshot] = useState<TimerSnapshot | null>(null)
+/** Subscribe to a value that the main process owns: fetch it once, then follow its updates. */
+function useMainValue<T>(
+  initial: T,
+  get: () => Promise<T>,
+  subscribe: (callback: (value: T) => void) => () => void
+): T {
+  const [value, setValue] = useState<T>(initial)
   useEffect(() => {
     let active = true
-    window.api.getState().then((s) => active && setSnapshot(s))
-    const off = window.api.onState(setSnapshot)
+    get().then((v) => active && setValue(v))
+    const off = subscribe(setValue)
     return () => {
       active = false
       off()
     }
+    // get and subscribe come from window.api and never change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  return snapshot
+  return value
+}
+
+export function useTimer(): TimerSnapshot | null {
+  return useMainValue<TimerSnapshot | null>(
+    null,
+    () => window.api.getState(),
+    (cb) => window.api.onState(cb)
+  )
 }
 
 export function useToday(): TodayStats {
-  const [stats, setStats] = useState<TodayStats>({ sessions: 0, minutes: 0 })
-  useEffect(() => {
-    let active = true
-    window.api.getToday().then((s) => active && setStats(s))
-    const off = window.api.onToday(setStats)
-    return () => {
-      active = false
-      off()
-    }
-  }, [])
-  return stats
+  return useMainValue<TodayStats>(
+    { sessions: 0, minutes: 0 },
+    () => window.api.getToday(),
+    (cb) => window.api.onToday(cb)
+  )
+}
+
+export function useSettings(): Settings {
+  return useMainValue<Settings>(
+    DEFAULT_SETTINGS,
+    () => window.api.getSettings(),
+    (cb) => window.api.onSettings(cb)
+  )
 }

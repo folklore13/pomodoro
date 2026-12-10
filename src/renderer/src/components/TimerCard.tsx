@@ -1,34 +1,10 @@
-import { SESSIONS_PER_CYCLE, type TimerCommand, type TimerSnapshot } from '../../../shared/types'
-import { MODE_ORDER, MODES } from '../modes'
+import type { TimerCommand, TimerSnapshot } from '../../../shared/types'
+import { MODE_ORDER, MODES, caption, statusText, toggleLabel } from '../modes'
 import { Ring } from './Ring'
 
 interface Props {
   snapshot: TimerSnapshot
   send: (command: TimerCommand) => void
-}
-
-function statusText(s: TimerSnapshot): string {
-  if (s.status === 'running') return 'In progress'
-  if (s.status === 'paused') return 'Paused'
-  if (s.status === 'done') return 'Done'
-  return 'Ready'
-}
-
-function toggleLabel(s: TimerSnapshot): string {
-  if (s.status === 'running') return 'Pause'
-  if (s.status === 'paused') return 'Resume'
-  if (s.status === 'done') {
-    if (s.mode !== 'focus') return 'Start focus'
-    return s.cycle >= SESSIONS_PER_CYCLE ? 'Long break' : 'Start break'
-  }
-  return 'Start'
-}
-
-function caption(s: TimerSnapshot): string {
-  if (s.mode === 'long') return 'Long break'
-  if (s.mode === 'short') return s.cycle > 0 ? `Break after session ${s.cycle}` : 'Short break'
-  if (s.status === 'done') return `Session ${s.cycle} of ${SESSIONS_PER_CYCLE} done`
-  return `Session ${Math.min(s.cycle + 1, SESSIONS_PER_CYCLE)} of ${SESSIONS_PER_CYCLE}`
 }
 
 export function TimerCard({ snapshot: s, send }: Props): React.JSX.Element {
@@ -52,14 +28,51 @@ export function TimerCard({ snapshot: s, send }: Props): React.JSX.Element {
         ))}
       </div>
 
-      <Ring
-        progress={progress}
-        color={mode.arc}
-        remainingMs={s.remainingMs}
-        status={statusText(s)}
-        caption={caption(s)}
-        running={running}
-      />
+      <div className="ring-stage">
+        <svg
+          className="deco deco--star floaty"
+          width="46"
+          height="46"
+          viewBox="0 0 48 48"
+          aria-hidden="true"
+        >
+          <path
+            className="p-spin"
+            d="M24 2 C26 14 34 22 46 24 C34 26 26 34 24 46 C22 34 14 26 2 24 C14 22 22 14 24 2Z"
+            fill="#FFE38A"
+            stroke="#1B1A2E"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <svg
+          className="deco deco--squiggle"
+          width="84"
+          height="70"
+          viewBox="0 0 84 70"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            className="draw"
+            pathLength="1"
+            d="M4 50 C18 4 32 64 46 28 S70 6 80 30"
+            stroke="#1B1A2E"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <div className="deco deco--dot-pink floaty" />
+        <div className="deco deco--dot-white floaty" />
+        <Ring
+          progress={progress}
+          color={mode.arc}
+          remainingMs={s.remainingMs}
+          status={statusText(s)}
+          caption={caption(s)}
+          running={running}
+        />
+      </div>
 
       <div className="controls">
         <button

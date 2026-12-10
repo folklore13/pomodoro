@@ -1,10 +1,17 @@
-import { SESSIONS_PER_CYCLE, type Mode, type Status, type TimerSnapshot } from '../shared/types'
+import type { Mode, Status, TimerSnapshot } from '../shared/types'
 
 export const DEFAULT_DURATIONS: Record<Mode, number> = {
   focus: 25 * 60_000,
   short: 5 * 60_000,
   long: 15 * 60_000
 }
+
+export interface TimerConfig {
+  durations: Record<Mode, number>
+  sessionsPerCycle: number
+}
+
+export const DEFAULT_CONFIG: TimerConfig = { durations: DEFAULT_DURATIONS, sessionsPerCycle: 4 }
 
 export interface CompletedEvent {
   mode: Mode
@@ -26,11 +33,24 @@ export class Timer {
   private cycle = 0
   private startedAt = 0
 
+  private durations: Record<Mode, number>
+  private sessionsPerCycle: number
+
   constructor(
     private readonly now: () => number = Date.now,
-    private readonly durations: Record<Mode, number> = DEFAULT_DURATIONS
+    config: TimerConfig = DEFAULT_CONFIG
   ) {
-    this.remainingMs = durations[this.mode]
+    this.durations = config.durations
+    this.sessionsPerCycle = config.sessionsPerCycle
+    this.remainingMs = this.durations[this.mode]
+  }
+
+  /** Apply new settings. A session in progress keeps its time; an idle one adopts the new length. */
+  configure(config: TimerConfig): void {
+    this.durations = config.durations
+    this.sessionsPerCycle = config.sessionsPerCycle
+    this.cycle = Math.min(this.cycle, this.sessionsPerCycle)
+    if (this.status === 'idle') this.remainingMs = this.durations[this.mode]
   }
 
   snapshot(): TimerSnapshot {
@@ -41,7 +61,8 @@ export class Timer {
       status: this.status,
       remainingMs: remaining,
       totalMs: this.durations[this.mode],
-      cycle: this.cycle
+      cycle: this.cycle,
+      sessionsPerCycle: this.sessionsPerCycle
     }
   }
 
@@ -74,6 +95,13 @@ export class Timer {
     this.moveTo(mode)
   }
 
+  /** Finished a focus session and want no break: back to a fresh focus session. */
+  skipBreak(): void {
+    if (this.mode !== 'focus' || this.status !== 'done') return
+    if (this.cycle >= this.sessionsPerCycle) this.cycle = 0
+    this.moveTo('focus')
+  }
+
   /** Jump to the next mode without counting the current session. */
   skip(): void {
     this.setMode(this.nextMode())
@@ -90,12 +118,12 @@ export class Timer {
     }
     this.remainingMs = 0
     this.status = 'done'
-    if (this.mode === 'focus') this.cycle = Math.min(this.cycle + 1, SESSIONS_PER_CYCLE)
+    if (this.mode === 'focus') this.cycle = Math.min(this.cycle + 1, this.sessionsPerCycle)
     return event
   }
 
   private nextMode(): Mode {
-    if (this.mode === 'focus') return this.cycle >= SESSIONS_PER_CYCLE ? 'long' : 'short'
+    if (this.mode === 'focus') return this.cycle >= this.sessionsPerCycle ? 'long' : 'short'
     return 'focus'
   }
 
