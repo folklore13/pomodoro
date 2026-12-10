@@ -1,22 +1,18 @@
-import { contextBridge } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer } from 'electron'
+import type { PomodoroApi, TimerSnapshot, TodayStats } from '../shared/types'
 
-// Custom APIs for renderer
-const api = {}
-
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
-if (process.contextIsolated) {
-  try {
-    contextBridge.exposeInMainWorld('electron', electronAPI)
-    contextBridge.exposeInMainWorld('api', api)
-  } catch (error) {
-    console.error(error)
-  }
-} else {
-  // @ts-ignore (define in dts)
-  window.electron = electronAPI
-  // @ts-ignore (define in dts)
-  window.api = api
+function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
+  const listener = (_event: unknown, value: T): void => callback(value)
+  ipcRenderer.on(channel, listener)
+  return () => ipcRenderer.removeListener(channel, listener)
 }
+
+const api: PomodoroApi = {
+  getState: () => ipcRenderer.invoke('timer:get'),
+  send: (command) => ipcRenderer.invoke('timer:command', command),
+  onState: (callback) => subscribe<TimerSnapshot>('timer:state', callback),
+  getToday: () => ipcRenderer.invoke('stats:today'),
+  onToday: (callback) => subscribe<TodayStats>('stats:today', callback)
+}
+
+contextBridge.exposeInMainWorld('api', api)

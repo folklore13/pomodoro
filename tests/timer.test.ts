@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { Timer } from '../src/main/timer'
+
+const MIN = 60_000
+
+function setup(): { timer: Timer; advance: (ms: number) => number } {
+  let t = 1_000_000
+  const timer = new Timer(() => t)
+  return { timer, advance: (ms: number) => (t += ms) }
+}
+
+describe('Timer', () => {
+  it('starts idle on a full focus session', () => {
+    const { timer } = setup()
+    expect(timer.snapshot()).toMatchObject({ mode: 'focus', status: 'idle', remainingMs: 25 * MIN })
+  })
+
+  it('counts down from the clock, not from ticks', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(10 * MIN) // no ticks in between, like a throttled hidden window
+    expect(timer.snapshot().remainingMs).toBe(15 * MIN)
+  })
+
+  it('pauses and resumes without losing time', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(5 * MIN)
+    timer.pause()
+    advance(60 * MIN)
+    expect(timer.snapshot()).toMatchObject({ status: 'paused', remainingMs: 20 * MIN })
+    timer.start()
+    advance(MIN)
+    expect(timer.snapshot().remainingMs).toBe(19 * MIN)
+  })
+
+  it('reports completion once and counts the focus session', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(25 * MIN)
+    const done = timer.tick()
+    expect(done).toMatchObject({ mode: 'focus', durationMs: 25 * MIN })
+    expect(timer.tick()).toBeNull()
+    expect(timer.snapshot()).toMatchObject({ status: 'done', remainingMs: 0, cycle: 1 })
+  })
+
+  it('moves to a short break, then back to focus', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(25 * MIN)
+    timer.tick()
+    timer.start()
+    expect(timer.snapshot()).toMatchObject({
+      mode: 'short',
+      status: 'running',
+      remainingMs: 5 * MIN
+    })
+    advance(5 * MIN)
+    timer.tick()
+    timer.start()
+    expect(timer.snapshot()).toMatchObject({ mode: 'focus', status: 'running' })
+  })
+
+  it('gives a long break after four focus sessions, then resets the cycle', () => {
+    const { timer, advance } = setup()
+    for (let i = 0; i < 4; i++) {
+      timer.start()
+      advance(25 * MIN)
+      timer.tick()
+      if (i < 3) {
+        timer.start()
+        advance(5 * MIN)
+        timer.tick()
+      }
+    }
+    expect(timer.snapshot().cycle).toBe(4)
+    timer.start()
+    expect(timer.snapshot()).toMatchObject({ mode: 'long', remainingMs: 15 * MIN })
+    advance(15 * MIN)
+    timer.tick()
+    timer.start()
+    expect(timer.snapshot()).toMatchObject({ mode: 'focus', cycle: 0 })
+  })
+
+  it('does not count a skipped focus session', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(10 * MIN)
+    timer.skip()
+    expect(timer.snapshot()).toMatchObject({ mode: 'short', status: 'idle', cycle: 0 })
+  })
+
+  it('resets the current session', () => {
+    const { timer, advance } = setup()
+    timer.start()
+    advance(3 * MIN)
+    timer.reset()
+    expect(timer.snapshot()).toMatchObject({ mode: 'focus', status: 'idle', remainingMs: 25 * MIN })
+  })
+})

@@ -1,15 +1,20 @@
+import { SidePanel } from './components/SidePanel'
+import { TimerCard } from './components/TimerCard'
+import { useTimer } from './hooks/useTimer'
+
 function App(): React.JSX.Element {
+  const snapshot = useTimer()
+
   return (
     <div className="app">
       <header className="titlebar">Pomodoro</header>
-      <main className="stage">
-        <section className="card hello">
-          <h1>Hi, I am Pom!</h1>
-          <p>The timer is coming in the next step.</p>
-          <button className="btn" type="button">
-            Start
-          </button>
-        </section>
+      <main className="layout">
+        {snapshot && (
+          <>
+            <TimerCard snapshot={snapshot} send={(command) => void window.api.send(command)} />
+            <SidePanel snapshot={snapshot} />
+          </>
+        )}
       </main>
     </div>
   )
