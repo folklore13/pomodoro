@@ -1,0 +1,43 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* The native traffic lights sit in the left of this strip; the rest drags the window. */
+.titlebar {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  border-bottom: var(--line);
+  -webkit-app-region: drag;
+}
+
+.stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--mist);
+}
+
+.hello {
+  width: 420px;
+  padding: 32px;
+  text-align: center;
+  background: var(--sky);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.hello h1 {
+  margin: 0 0 8px;
+  font-weight: 800;
+  font-size: 44px;
+}
+.hello p {
+  margin: 0 0 24px;
+  font-size: 16px;
+}

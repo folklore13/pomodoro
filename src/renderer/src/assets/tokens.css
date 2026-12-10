@@ -1,0 +1,25 @@
+/* Design tokens from the neobrutalist canvas. */
+:root {
+  --ink: #1b1a2e;
+  --paper: #ffffff;
+  --mist: #f4f6fb;
+
+  --sky: #a9ccff;
+  --sky-deep: #7fb2ff;
+  --mint: #a8e6c3;
+  --mint-deep: #6fd6a5;
+  --lilac: #cdb8ff;
+  --lilac-deep: #a98bff;
+  --butter: #ffe38a;
+  --pink: #ffc2e0;
+  --coral: #ffb4a2;
+
+  --line: 1.5px solid var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 4px 4px 0 var(--ink);
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+
+  --font: 'Gabarito', system-ui, sans-serif;
+}
